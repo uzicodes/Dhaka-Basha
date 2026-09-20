@@ -370,13 +370,25 @@ function ListingsContent() {
                   </div>
                   {selectedLocation && (
                     <span
+                      role="button"
+                      tabIndex={0}
+                      aria-label="এলাকা মুছুন"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedLocation("");
                         setSelectedSubLocation("");
                         setExpandedLoc("");
                       }}
-                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          setSelectedLocation("");
+                          setSelectedSubLocation("");
+                          setExpandedLoc("");
+                        }
+                      }}
+                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
                       title="মুছুন"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -390,7 +402,7 @@ function ListingsContent() {
                 {/* Location Dropdown Modal */}
                 {isLocDropdownOpen && (
                   <>
-                    <div className="fixed inset-0 z-40" onClick={() => setIsLocDropdownOpen(false)} />
+                    <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setIsLocDropdownOpen(false)} />
                     <div
                       data-lenis-prevent="true"
                       className="absolute left-0 top-full mt-2 w-full sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
@@ -438,7 +450,8 @@ function ListingsContent() {
 
                           return (
                             <div key={loc.value} className="pt-1">
-                              <div
+                              <button
+                                type="button"
                                 onClick={() => {
                                   if (loc.subLocations) {
                                     setExpandedLoc(isExpanded ? "" : loc.value);
@@ -448,7 +461,7 @@ function ListingsContent() {
                                     setIsLocDropdownOpen(false);
                                   }
                                 }}
-                                className={`px-3.5 py-2.5 rounded-xl cursor-pointer text-sm font-semibold transition-colors flex items-center justify-between ${isLocSelected ? "bg-[#2C5745]/10 text-[#2E2910]" : "text-slate-800 hover:bg-[#EBE3A7]"}`}
+                                className={`w-full px-3.5 py-2.5 rounded-xl cursor-pointer text-sm font-semibold transition-colors flex items-center justify-between text-left ${isLocSelected ? "bg-[#2C5745]/10 text-[#2E2910]" : "text-slate-800 hover:bg-[#EBE3A7]"}`}
                               >
                                 <span>{loc.label}</span>
                                 {loc.subLocations ? (
@@ -463,7 +476,7 @@ function ListingsContent() {
                                 ) : (
                                   isLocSelected && <span className="text-[#2C5745] font-bold">✓</span>
                                 )}
-                              </div>
+                              </button>
 
                               {/* Sublocations Accordion */}
                               {loc.subLocations && isExpanded && (
@@ -532,11 +545,21 @@ function ListingsContent() {
                   </div>
                   {selectedType && (
                     <span
+                      role="button"
+                      tabIndex={0}
+                      aria-label="ক্যাটাগরি মুছুন"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedType("");
                       }}
-                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          setSelectedType("");
+                        }
+                      }}
+                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
                       title="মুছুন"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -550,7 +573,7 @@ function ListingsContent() {
                 {/* Property Type Dropdown Modal */}
                 {isTypeDropdownOpen && (
                   <>
-                    <div className="fixed inset-0 z-40" onClick={() => setIsTypeDropdownOpen(false)} />
+                    <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setIsTypeDropdownOpen(false)} />
                     <div
                       data-lenis-prevent="true"
                       onWheel={(e) => e.stopPropagation()}

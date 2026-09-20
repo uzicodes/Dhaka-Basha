@@ -230,6 +230,11 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
             closeFullscreen();
           }
         }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            closeFullscreen();
+          }
+        }}
         aria-label="Image gallery lightbox"
         className="fixed inset-0 z-50 m-0 p-0 w-screen h-screen max-w-none max-h-none border-0 bg-slate-950/95 backdrop-blur-md text-white backdrop:bg-slate-950/80 outline-none select-none [&:not([open])]:hidden open:flex items-center justify-center animate-in fade-in duration-200"
       >
