@@ -6,6 +6,7 @@ import MonthPickerInput from "../components/post/MonthPickerInput";
 import PropertyTypeSelect from "../components/post/PropertyTypeSelect";
 import LocationSelect from "../components/post/LocationSelect";
 import Image from "next/image";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -52,6 +53,7 @@ function PostToLetForm() {
   const [isPropertyTypeOpen, setIsPropertyTypeOpen] = useState(false);
   const [expandedLoc, setExpandedLoc] = useState("");
   const [isLoadingListing, setIsLoadingListing] = useState(isEditMode);
+  const [listingError, setListingError] = useState<string | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [existingImages, setExistingImages] = useState<string[]>([]);
@@ -136,13 +138,15 @@ function PostToLetForm() {
 
     const loadListing = async () => {
       setIsLoadingListing(true);
+      setListingError(null);
 
       try {
         const listing = await getUserListingById(listingId);
 
+        if (!isMounted) return;
+
         if (!listing) {
-          toast.error("এই পোস্টটি খুঁজে পাওয়া যায়নি বা আপনার নয়।");
-          router.replace("/profile");
+          setListingError("এই পোস্টটি খুঁজে পাওয়া যায়নি বা এটি আপনার অ্যাকাউন্টের নয়।");
           return;
         }
 
@@ -162,8 +166,9 @@ function PostToLetForm() {
         setExistingImages(listing.images ?? []);
       } catch (error) {
         console.error("Failed to load listing for edit:", error);
-        toast.error("পোস্টের তথ্য লোড করতে সমস্যা হয়েছে।");
-        router.replace("/profile");
+        if (isMounted) {
+          setListingError("পোস্টের তথ্য লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
+        }
       } finally {
         if (isMounted) {
           setIsLoadingListing(false);
@@ -176,7 +181,7 @@ function PostToLetForm() {
     return () => {
       isMounted = false;
     };
-  }, [isEditMode, listingId, reset, router]);
+  }, [isEditMode, listingId, reset]);
 
   // --- File selection handler (max 5 images total: existing + new) ---
   const totalImageCount = existingImages.length + selectedFiles.length;
@@ -371,6 +376,30 @@ function PostToLetForm() {
 
 
 
+
+  if (isEditMode && listingError) {
+    return (
+      <main className="grow flex flex-col items-center justify-center px-4 bg-[#EBE3A7] pt-28 pb-16 relative overflow-hidden">
+        <div className="w-full max-w-md bg-white p-8 rounded-3xl shadow-xl border border-red-200 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h2 className="text-xl font-bold text-[#2E2910]">পোস্ট লোড করা যায়নি</h2>
+          <p className="text-sm text-slate-600">{listingError}</p>
+          <div className="pt-2">
+            <Link
+              href="/profile"
+              className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-[#2C5745] hover:bg-[#203f32] text-white text-sm font-semibold transition-colors shadow-sm"
+            >
+              প্রোফাইলে ফিরে যান
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="grow flex flex-col items-center px-4 bg-[#EBE3A7] pt-28 pb-16 relative overflow-hidden">
