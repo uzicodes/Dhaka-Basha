@@ -368,36 +368,26 @@ function ListingsContent() {
                         : "এলাকা নির্বাচন করুন"}
                     </span>
                   </div>
-                  {selectedLocation && (
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      aria-label="এলাকা মুছুন"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedLocation("");
-                        setSelectedSubLocation("");
-                        setExpandedLoc("");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          setSelectedLocation("");
-                          setSelectedSubLocation("");
-                          setExpandedLoc("");
-                        }
-                      }}
-                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
-                      title="মুছুন"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </span>
-                  )}
                   <svg className={`w-4 h-4 text-slate-400 transition-transform ${isLocDropdownOpen ? "rotate-180 text-[#2C5745]" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
+                {selectedLocation && (
+                  <button
+                    type="button"
+                    aria-label="এলাকা মুছুন"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedLocation("");
+                      setSelectedSubLocation("");
+                      setExpandedLoc("");
+                    }}
+                    className="absolute right-9 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
+                    title="মুছুন"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                )}
 
                 {/* Location Dropdown Modal */}
                 {isLocDropdownOpen && (
@@ -543,32 +533,24 @@ function ListingsContent() {
                       {selectedTypeObj ? selectedTypeObj.label : "কি খুঁজছেন?"}
                     </span>
                   </div>
-                  {selectedType && (
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      aria-label="ক্যাটাগরি মুছুন"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedType("");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          setSelectedType("");
-                        }
-                      }}
-                      className="p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
-                      title="মুছুন"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </span>
-                  )}
                   <svg className={`w-4 h-4 text-slate-400 transition-transform ${isTypeDropdownOpen ? "rotate-180 text-[#2C5745]" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
+                {selectedType && (
+                  <button
+                    type="button"
+                    aria-label="ক্যাটাগরি মুছুন"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedType("");
+                    }}
+                    className="absolute right-9 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200/60 cursor-pointer"
+                    title="মুছুন"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                )}
 
                 {/* Property Type Dropdown Modal */}
                 {isTypeDropdownOpen && (

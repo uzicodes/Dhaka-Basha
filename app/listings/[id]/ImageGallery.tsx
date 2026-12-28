@@ -211,16 +211,13 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
       {fullscreenIndex !== null && (
         <div
           className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center"
-          onClick={() => dispatch({ type: "CLOSE_FULLSCREEN" })}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              dispatch({ type: "CLOSE_FULLSCREEN" });
-            }
-          }}
-          tabIndex={0}
-          role="button"
         >
+          <button
+            type="button"
+            aria-label="Close fullscreen"
+            className="absolute inset-0 w-full h-full cursor-default"
+            onClick={() => dispatch({ type: "CLOSE_FULLSCREEN" })}
+          />
           {/* Close button */}
           <button
             type="button"
