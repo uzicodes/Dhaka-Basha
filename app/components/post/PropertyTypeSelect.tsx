@@ -29,7 +29,7 @@ export default function PropertyTypeSelect({
       </button>
 
       {isPropertyTypeOpen && (
-        <ul
+        <div
           id="propertyType-listbox"
           role="listbox"
           aria-labelledby="propertyType-label"
@@ -42,7 +42,7 @@ export default function PropertyTypeSelect({
             const isSelected = watch("propertyType") === type.value;
 
             return (
-              <li key={type.value} role="presentation" className="border-b border-[#2C5745]/10 last:border-0">
+              <div key={type.value} role="presentation" className="border-b border-[#2C5745]/10 last:border-0">
                 <button
                   type="button"
                   role="option"
@@ -57,10 +57,10 @@ export default function PropertyTypeSelect({
                 >
                   {type.label}
                 </button>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
       {errors.propertyType && <span className="text-red-500 text-xs">{errors.propertyType.message as string}</span>}
     </div>

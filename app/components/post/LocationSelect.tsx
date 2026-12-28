@@ -48,7 +48,7 @@ export default function LocationSelect({
       </button>
 
       {isSelectOpen && (
-        <ul
+        <div
           id="location-listbox"
           role="listbox"
           aria-labelledby="location-label"
@@ -61,7 +61,7 @@ export default function LocationSelect({
             const isParentSelected = selectedLocation === loc.value;
 
             return (
-              <li key={loc.value} role="presentation" className="border-b border-[#2C5745]/10 last:border-0">
+              <div key={loc.value} role="presentation" className="border-b border-[#2C5745]/10 last:border-0">
                 <button
                   type="button"
                   role={loc.subLocations ? undefined : "option"}
@@ -98,8 +98,8 @@ export default function LocationSelect({
                 </button>
 
                 {loc.subLocations && expandedLoc === loc.value && (
-                  <ul role="group" aria-label={loc.label} className="bg-[#EBE3A7]/30 border-t border-[#2C5745]/10">
-                    <li role="presentation">
+                  <div role="group" aria-label={loc.label} className="bg-[#EBE3A7]/30 border-t border-[#2C5745]/10">
+                    <div role="presentation">
                       <button
                         type="button"
                         role="option"
@@ -114,12 +114,12 @@ export default function LocationSelect({
                       >
                         যেকোনো (Any)
                       </button>
-                    </li>
+                    </div>
                     {loc.subLocations.map((sub) => {
                       const isSubSelected = isParentSelected && selectedSubLocation === sub.value;
 
                       return (
-                        <li key={sub.value} role="presentation">
+                        <div key={sub.value} role="presentation">
                           <button
                             type="button"
                             role="option"
@@ -134,15 +134,15 @@ export default function LocationSelect({
                           >
                             {sub.label}
                           </button>
-                        </li>
+                        </div>
                       );
                     })}
-                  </ul>
+                  </div>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
       {errors.location && <span className="text-red-500 text-xs">{errors.location.message as string}</span>}
     </div>
