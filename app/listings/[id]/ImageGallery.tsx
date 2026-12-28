@@ -1,30 +1,74 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useReducer, useCallback, useEffect } from "react";
 import Image from "next/image";
 
 interface ImageGalleryProps {
   images: string[];
 }
 
-export default function ImageGallery({ images }: ImageGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
+interface GalleryState {
+  activeIndex: number;
+  fullscreenIndex: number | null;
+}
 
-  // Close fullscreen on Escape key
+type GalleryAction =
+  | { type: "SET_ACTIVE"; index: number }
+  | { type: "NEXT_ACTIVE"; length: number }
+  | { type: "PREV_ACTIVE"; length: number }
+  | { type: "OPEN_FULLSCREEN"; index: number }
+  | { type: "CLOSE_FULLSCREEN" }
+  | { type: "NEXT_FULLSCREEN"; length: number }
+  | { type: "PREV_FULLSCREEN"; length: number };
+
+const initialGalleryState: GalleryState = {
+  activeIndex: 0,
+  fullscreenIndex: null,
+};
+
+function galleryReducer(state: GalleryState, action: GalleryAction): GalleryState {
+  switch (action.type) {
+    case "SET_ACTIVE":
+      return { ...state, activeIndex: action.index };
+    case "NEXT_ACTIVE":
+      return { ...state, activeIndex: (state.activeIndex + 1) % action.length };
+    case "PREV_ACTIVE":
+      return { ...state, activeIndex: (state.activeIndex - 1 + action.length) % action.length };
+    case "OPEN_FULLSCREEN":
+      return { ...state, fullscreenIndex: action.index };
+    case "CLOSE_FULLSCREEN":
+      return { ...state, fullscreenIndex: null };
+    case "NEXT_FULLSCREEN":
+      return state.fullscreenIndex !== null
+        ? { ...state, fullscreenIndex: (state.fullscreenIndex + 1) % action.length }
+        : state;
+    case "PREV_FULLSCREEN":
+      return state.fullscreenIndex !== null
+        ? { ...state, fullscreenIndex: (state.fullscreenIndex - 1 + action.length) % action.length }
+        : state;
+  }
+}
+
+export default function ImageGallery({ images }: ImageGalleryProps) {
+  const [{ activeIndex, fullscreenIndex }, dispatch] = useReducer(
+    galleryReducer,
+    initialGalleryState
+  );
+
+  // Close or navigate fullscreen via keyboard
   useEffect(() => {
+    if (fullscreenIndex === null) return;
+
     const handleKey = (e: KeyboardEvent) => {
-      if (fullscreenIndex === null) return;
-      if (e.key === "Escape") setFullscreenIndex(null);
-      if (e.key === "ArrowRight")
-        setFullscreenIndex((prev) =>
-          prev !== null ? (prev + 1) % images.length : null
-        );
-      if (e.key === "ArrowLeft")
-        setFullscreenIndex((prev) =>
-          prev !== null ? (prev - 1 + images.length) % images.length : null
-        );
+      if (e.key === "Escape") {
+        dispatch({ type: "CLOSE_FULLSCREEN" });
+      } else if (e.key === "ArrowRight") {
+        dispatch({ type: "NEXT_FULLSCREEN", length: images.length });
+      } else if (e.key === "ArrowLeft") {
+        dispatch({ type: "PREV_FULLSCREEN", length: images.length });
+      }
     };
+
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [fullscreenIndex, images.length]);
@@ -42,23 +86,19 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
   }, [fullscreenIndex]);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % images.length);
+    dispatch({ type: "NEXT_ACTIVE", length: images.length });
   }, [images.length]);
 
   const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+    dispatch({ type: "PREV_ACTIVE", length: images.length });
   }, [images.length]);
 
   const goFullscreenNext = useCallback(() => {
-    setFullscreenIndex((prev) =>
-      prev !== null ? (prev + 1) % images.length : null
-    );
+    dispatch({ type: "NEXT_FULLSCREEN", length: images.length });
   }, [images.length]);
 
   const goFullscreenPrev = useCallback(() => {
-    setFullscreenIndex((prev) =>
-      prev !== null ? (prev - 1 + images.length) % images.length : null
-    );
+    dispatch({ type: "PREV_FULLSCREEN", length: images.length });
   }, [images.length]);
 
   if (!images || images.length === 0) {
@@ -84,11 +124,11 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover cursor-pointer transition-transform duration-300 group-hover:scale-[1.02]"
-            onClick={() => setFullscreenIndex(activeIndex)}
+            onClick={() => dispatch({ type: "OPEN_FULLSCREEN", index: activeIndex })}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setFullscreenIndex(activeIndex);
+                dispatch({ type: "OPEN_FULLSCREEN", index: activeIndex });
               }
             }}
             tabIndex={0}
@@ -98,7 +138,7 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
           {/* Fullscreen hint */}
           <button
             type="button"
-            onClick={() => setFullscreenIndex(activeIndex)}
+            onClick={() => dispatch({ type: "OPEN_FULLSCREEN", index: activeIndex })}
             className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white p-2 rounded-lg transition-all opacity-0 group-hover:opacity-100 backdrop-blur-sm"
             title="ফুলস্ক্রিনে দেখুন"
             aria-label="Open fullscreen"
@@ -147,7 +187,7 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
               <button
                 type="button"
                 key={src}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => dispatch({ type: "SET_ACTIVE", index: idx })}
                 className={`relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
                   idx === activeIndex
                     ? "border-[#2d79f3] shadow-md ring-2 ring-[#2d79f3]/30"
@@ -171,11 +211,11 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
       {fullscreenIndex !== null && (
         <div
           className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center"
-          onClick={() => setFullscreenIndex(null)}
+          onClick={() => dispatch({ type: "CLOSE_FULLSCREEN" })}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              setFullscreenIndex(null);
+              dispatch({ type: "CLOSE_FULLSCREEN" });
             }
           }}
           tabIndex={0}
@@ -184,7 +224,7 @@ export default function ImageGallery({ images }: ImageGalleryProps) {
           {/* Close button */}
           <button
             type="button"
-            onClick={() => setFullscreenIndex(null)}
+            onClick={() => dispatch({ type: "CLOSE_FULLSCREEN" })}
             className="absolute top-4 right-4 z-10 bg-white/10 hover:bg-white/20 text-white w-11 h-11 rounded-full flex items-center justify-center transition-all backdrop-blur-sm"
             aria-label="Close fullscreen"
           >
